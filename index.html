@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b6bcb">
+  <meta name="theme-color" content="#0757a5">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/koch-korhaz.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/koch-korhaz.svg">
   <title>Koch Kórház</title>
   <style>
     :root{--blue:#126fc2;--navy:#123252;--pale:#eef6ff;--ink:#1d3044;--muted:#65788b;--line:#e3ebf3;--white:#fff;--green:#15966a}
@@ -120,5 +123,6 @@
   document.getElementById('hospitalLogout').addEventListener('click',hospitalLogout);
   document.getElementById('appointmentForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('patient').value.trim();const complaint=document.getElementById('complaint').value.trim();const dept=document.getElementById('department').value;const contact=document.getElementById('contact').value.trim();if(!name||!complaint||!contact)return;let queue=[];try{queue=JSON.parse(localStorage.getItem('kochWaitlist')||'[]');if(!Array.isArray(queue))queue=[];}catch(_){queue=[];}const id='JEL-'+Math.random().toString(36).slice(2,7).toUpperCase();queue.push({id,name,complaint,department:dept,contact,called:false,createdAt:new Date().toISOString()});try{localStorage.setItem('kochWaitlist',JSON.stringify(queue));document.getElementById('appointmentResult').innerHTML='<div class="notice">A tesztjelentkezés sikeresen bekerült a várólistába. Azonosító: <strong>'+escapeText(id)+'</strong><br>Ez csak ezen a böngészőn látható bemutató adat, valódi jelentkezés nem történt.</div>';document.getElementById('appointmentForm').reset();}catch(_){document.getElementById('appointmentResult').textContent='A böngésző nem engedte a tesztadat mentését.';}});
   function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Az alkalmazás gyorsítótárazása nem sikerült:",err)));}
 </script>
 </body></html>
