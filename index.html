@@ -92,9 +92,9 @@
   document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
   const hospitalProfiles={
-    director:{name:"Koch László",role:"Kórház vezetője",cards:[["📝","Receptfelírás – bemutató","Teszt receptbejegyzés készítése."],["🧍","Várólista","Jelentkezők behívása és a befejezett sor eltávolítása."],["📅","Táppénz","Táppénzes időszak közvetlen rögzítése és megtekintése."]]},
-    emergency:{name:"Koch Viktor",role:"Sürgősségi osztály vezetője",cards:[["📝","Receptfelírás – bemutató","Teszt receptbejegyzés készítése."],["🧍","Várólista","Jelentkezők behívása és a befejezett sor eltávolítása."]]},
-    spokesperson:{name:"Koch Szabó Bendegúz",role:"Kórház szóvivője",cards:[["📝","Receptfelírás – bemutató","Teszt receptbejegyzés készítése."],["🧍","Várólista","Jelentkezők behívása és a befejezett sor eltávolítása."]]}
+    director:{name:"Koch László",role:"Kórház vezetője",cards:[["📝","Receptfelírás – bemutató","Teszt receptbejegyzés készítése."],["🧍","Várólista","Jelentkezők behívása és a befejezett sor eltávolítása."],["📄","Táppénzes igazolás","Beteg tesztadatainak és az igazolási időszaknak a rögzítése."]]},
+    emergency:{name:"Koch Viktor",role:"Sürgősségi osztály vezetője",cards:[["📝","Receptfelírás – bemutató","Teszt receptbejegyzés készítése."],["🧍","Várólista","Jelentkezők behívása és a befejezett sor eltávolítása."],["📄","Táppénzes igazolás","Beteg tesztadatainak és az igazolási időszaknak a rögzítése."]]},
+    spokesperson:{name:"Koch Szabó Bendegúz",role:"Kórház szóvivője",cards:[["📝","Receptfelírás – bemutató","Teszt receptbejegyzés készítése."],["🧍","Várólista","Jelentkezők behívása és a befejezett sor eltávolítása."],["📄","Táppénzes igazolás","Beteg tesztadatainak és az igazolási időszaknak a rögzítése."]]}
   };
   const doctorTypes=[
     ["doctor-urology","Urológus"],["doctor-cardiology","Kardiológus"],["doctor-internal","Belgyógyász"],["doctor-trauma","Traumatológus"],["doctor-pediatrics","Gyermekorvos"],["doctor-radiology","Radiológus"],["doctor-lab","Labororvos"],["doctor-dermatology","Bőrgyógyász"],["doctor-neurology","Neurológus"],["doctor-ophthalmology","Szemész"],["doctor-ent","Fül-orr-gégész"],["doctor-gynecology","Nőgyógyász"]
