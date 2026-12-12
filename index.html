@@ -10,7 +10,7 @@
     *{box-sizing:border-box}body{margin:0;background:#f5f8fc;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
     header{background:linear-gradient(120deg,#0757a5,#1686dc);color:white;padding:22px max(22px,calc((100% - 1180px)/2));}
     .top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:23px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff25;display:grid;place-items:center;font-size:28px}
-    .tag{font-size:12px;background:#ffffff22;padding:7px 12px;border-radius:30px}
+    .tag{font-size:12px;background:#ffffff22;padding:7px 12px;border-radius:30px}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.login-button{border:1px solid #ffffff88;border-radius:13px;padding:11px 17px;background:linear-gradient(120deg,#ffffff,#eaf4ff);color:#123d68;font-weight:800;box-shadow:0 5px 13px #062d5833;cursor:pointer;white-space:nowrap}.login-button:hover{background:#dceeff;transform:translateY(-1px)}
     nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}nav button{border:1px solid #ffffff44;background:#ffffff12;color:white;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650}nav button.active,nav button:hover{background:white;color:#0757a5}
     main{max-width:1180px;margin:28px auto;padding:0 20px}.page{display:none}.page.active{display:block}.hero{background:linear-gradient(120deg,#e4f2ff,#f7fbff);border:1px solid #d7eaff;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:8px 0 12px;color:var(--navy)}.hero p{color:#536b82;max-width:590px}.hero-mark{font-size:100px;text-align:center;color:#1686dc}.eyebrow{color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.09em;font-size:12px}
     .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 5px 18px #183d5c08}.card h3{margin:8px 0;color:var(--navy)}.icon{width:42px;height:42px;background:var(--pale);border-radius:13px;display:grid;place-items:center;font-size:22px}.muted{color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:8px 0 18px}.section-head h2{margin:0;color:var(--navy);font-size:27px}
@@ -20,12 +20,12 @@
     form{background:white;border:1px solid var(--line);padding:22px;border-radius:17px;max-width:650px}label{display:block;font-weight:700;margin:13px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfdbe7;border-radius:10px;font:inherit;background:white}input:focus,select:focus{outline:2px solid #a9d5ff;border-color:var(--blue)}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
     footer{text-align:center;padding:30px 20px;color:#7a8b9b;font-size:13px}
     @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-mark{display:none}.grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}}
-    @media(max-width:480px){.grid{grid-template-columns:1fr}header{padding:18px}.brand{font-size:20px}main{padding:0 14px}.hero{padding:22px}}
+    @media(max-width:480px){.grid{grid-template-columns:1fr}header{padding:18px}.brand{font-size:20px}.header-actions{width:100%;justify-content:space-between}.header-actions .tag{display:none}.login-button{margin-left:auto}main{padding:0 14px}.hero{padding:22px}}
   </style>
 </head>
 <body>
 <header>
-  <div class="top"><div class="brand"><div class="logo">✚</div><span>Koch Kórház</span></div><div class="tag">Egészség • Figyelem • Gondoskodás</div></div>
+  <div class="top"><div class="brand"><div class="logo">✚</div><span>Koch Kórház</span></div><div class="header-actions"><div class="tag">Egészség • Figyelem • Gondoskodás</div><button class="login-button" type="button" data-go="admin">↪ Bejelentkezés</button></div></div>
   <nav aria-label="Fő navigáció">
     <button class="active" data-page="home">Kezdőlap</button><button data-page="departments">Osztályok</button><button data-page="staff">Dolgozók</button><button data-page="appointment">Időpontfoglalás</button><button data-page="admission">Betegfelvétel</button><button data-page="admin">Adminisztráció</button>
   </nav>
