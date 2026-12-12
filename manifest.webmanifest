@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Koch Kórház",
+  "short_name": "Koch Kórház",
+  "description": "A Koch Kórház bemutató webalkalmazása.",
+  "lang": "hu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f8fc",
+  "theme_color": "#0757a5",
+  "icons": [
+    {
+      "src": "./icons/koch-korhaz.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
