@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b6bcb">
+  <title>Koch Kórház</title>
+  <style>
+    :root{--blue:#126fc2;--navy:#123252;--pale:#eef6ff;--ink:#1d3044;--muted:#65788b;--line:#e3ebf3;--white:#fff;--green:#15966a}
+    *{box-sizing:border-box}body{margin:0;background:#f5f8fc;color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    header{background:linear-gradient(120deg,#0757a5,#1686dc);color:white;padding:22px max(22px,calc((100% - 1180px)/2));}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:23px}.logo{width:44px;height:44px;border-radius:14px;background:#ffffff25;display:grid;place-items:center;font-size:28px}
+    .tag{font-size:12px;background:#ffffff22;padding:7px 12px;border-radius:30px}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}nav button{border:1px solid #ffffff44;background:#ffffff12;color:white;border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650}nav button.active,nav button:hover{background:white;color:#0757a5}
+    main{max-width:1180px;margin:28px auto;padding:0 20px}.page{display:none}.page.active{display:block}.hero{background:linear-gradient(120deg,#e4f2ff,#f7fbff);border:1px solid #d7eaff;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:8px 0 12px;color:var(--navy)}.hero p{color:#536b82;max-width:590px}.hero-mark{font-size:100px;text-align:center;color:#1686dc}.eyebrow{color:var(--blue);font-weight:800;text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}.card{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 5px 18px #183d5c08}.card h3{margin:8px 0;color:var(--navy)}.icon{width:42px;height:42px;background:var(--pale);border-radius:13px;display:grid;place-items:center;font-size:22px}.muted{color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:8px 0 18px}.section-head h2{margin:0;color:var(--navy);font-size:27px}
+    .btn{border:0;border-radius:11px;padding:11px 16px;background:var(--blue);color:white;font-weight:750;cursor:pointer}.btn.secondary{background:#e8f3ff;color:#0757a5}.btn:hover{filter:brightness(.96)}
+    .notice{margin-top:20px;border-radius:14px;padding:14px 16px;background:#fff8e8;border:1px solid #f5dfad;color:#79571a;font-size:13px}
+    .list{display:grid;gap:12px}.item{display:flex;justify-content:space-between;gap:14px;align-items:center;background:white;border:1px solid var(--line);border-radius:14px;padding:16px}.pill{font-size:12px;color:#08734e;background:#e8f8f1;border-radius:20px;padding:5px 10px;font-weight:700}
+    form{background:white;border:1px solid var(--line);padding:22px;border-radius:17px;max-width:650px}label{display:block;font-weight:700;margin:13px 0 5px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cfdbe7;border-radius:10px;font:inherit;background:white}input:focus,select:focus{outline:2px solid #a9d5ff;border-color:var(--blue)}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    footer{text-align:center;padding:30px 20px;color:#7a8b9b;font-size:13px}
+    @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-mark{display:none}.grid{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}}
+    @media(max-width:480px){.grid{grid-template-columns:1fr}header{padding:18px}.brand{font-size:20px}main{padding:0 14px}.hero{padding:22px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="top"><div class="brand"><div class="logo">✚</div><span>Koch Kórház</span></div><div class="tag">Egészség • Figyelem • Gondoskodás</div></div>
+  <nav aria-label="Fő navigáció">
+    <button class="active" data-page="home">Kezdőlap</button><button data-page="departments">Osztályok</button><button data-page="staff">Dolgozók</button><button data-page="appointment">Időpontfoglalás</button><button data-page="admission">Betegfelvétel</button><button data-page="admin">Adminisztráció</button>
+  </nav>
+</header>
+<main>
+  <section class="page active" id="home">
+    <div class="hero"><div><div class="eyebrow">Üdvözlünk a Koch Kórházban</div><h1>Gondoskodás és figyelem, egy helyen.</h1><p>Ismerd meg kórházunk osztályait, dolgozóit és a bemutató időpontfoglaló felületet.</p><button class="btn" data-go="appointment">Időpontfoglalás megnyitása</button></div><div class="hero-mark">✚</div></div>
+    <div class="grid">
+      <article class="card"><div class="icon">🏥</div><h3>Osztályaink</h3><p class="muted">Tájékozódj a kórházi részlegekről és azok feladatairól.</p><button class="btn secondary" data-go="departments">Megtekintés</button></article>
+      <article class="card"><div class="icon">👩‍⚕️</div><h3>Dolgozóink</h3><p class="muted">Ismerd meg a bemutató oldalon szereplő munkatársakat.</p><button class="btn secondary" data-go="staff">Megtekintés</button></article>
+      <article class="card"><div class="icon">📅</div><h3>Időpontfoglalás</h3><p class="muted">Próbáld ki a demó időpontkérő űrlapot.</p><button class="btn secondary" data-go="appointment">Tovább</button></article>
+    </div>
+    <div class="notice"><strong>Fontos:</strong> Ez egy bemutató weboldal, nem valódi egészségügyi szolgáltatás. Ne adj meg rajta valódi egészségügyi vagy személyes adatokat. Sürgős esetben hívd a 112-t.</div>
+  </section>
+  <section class="page" id="departments"><div class="section-head"><div><div class="eyebrow">Kórházunk</div><h2>Osztályok</h2></div></div><div class="grid">
+    <article class="card"><div class="icon">🩺</div><h3>Belgyógyászat</h3><p class="muted">A belső szervek betegségeivel foglalkozó részleg.</p></article>
+    <article class="card"><div class="icon">🦴</div><h3>Traumatológia</h3><p class="muted">Sérülések és baleseti ellátás bemutató részlege.</p></article>
+    <article class="card"><div class="icon">❤️</div><h3>Kardiológia</h3><p class="muted">A szív és a keringési rendszer vizsgálata.</p></article>
+    <article class="card"><div class="icon">🧒</div><h3>Gyermekgyógyászat</h3><p class="muted">Gyermekek egészségügyi ellátásának részlege.</p></article>
+    <article class="card"><div class="icon">🧪</div><h3>Laboratórium</h3><p class="muted">Laboratóriumi vizsgálatok bemutató részlege.</p></article>
+    <article class="card"><div class="icon">🩻</div><h3>Diagnosztika</h3><p class="muted">Képalkotó és egyéb diagnosztikai vizsgálatok.</p></article>
+  </div></section>
+  <section class="page" id="staff"><div class="section-head"><div><div class="eyebrow">Munkatársaink</div><h2>Dolgozók</h2></div></div><div class="list">
+    <div class="item"><div><strong>Dr. Kovács Anna</strong><div class="muted">Főorvos • Belgyógyászat</div></div><span class="pill">Orvos</span></div>
+    <div class="item"><div><strong>Dr. Nagy Péter</strong><div class="muted">Szakorvos • Kardiológia</div></div><span class="pill">Orvos</span></div>
+    <div class="item"><div><strong>Szabó Júlia</strong><div class="muted">Vezető ápoló</div></div><span class="pill">Ápoló</span></div>
+    <div class="item"><div><strong>Tóth Márk</strong><div class="muted">Asszisztens • Diagnosztika</div></div><span class="pill">Asszisztens</span></div>
+  </div><p class="muted">A nevek fiktív mintanevek, a bemutató részei.</p></section>
+  <section class="page" id="appointment"><div class="section-head"><div><div class="eyebrow">Online ügyintézés</div><h2>Időpontkérés – bemutató</h2></div></div><form id="appointmentForm"><p class="muted">Az űrlap csak a működést szemlélteti. Az adatok nem kerülnek elküldésre.</p>
+    <label for="patient">Név (tesztadat)</label><input id="patient" autocomplete="off" placeholder="Példa: Teszt Elek" required>
+    <div class="form-row"><div><label for="department">Osztály</label><select id="department"><option>Belgyógyászat</option><option>Kardiológia</option><option>Traumatológia</option><option>Gyermekgyógyászat</option><option>Diagnosztika</option></select></div><div><label for="date">Kért dátum</label><input id="date" type="date" required></div></div>
+    <p><button class="btn" type="submit">Tesztkérés megjelenítése</button></p><div id="appointmentResult" role="status" aria-live="polite"></div>
+  </form><div class="notice">Ne írj be valódi nevet, telefonszámot, diagnózist vagy más személyes/egészségügyi adatot.</div></section>
+  <section class="page" id="admission"><div class="section-head"><div><div class="eyebrow">Tájékoztató</div><h2>Betegfelvétel</h2></div></div><div class="card"><h3>Hogyan működik a betegfelvétel?</h3><ol><li>Érkezéskor jelentkezz a betegfelvételi pultnál.</li><li>A munkatárs tájékoztat a szükséges teendőkről.</li><li>Az ellátás a megfelelő osztályon folytatódik.</li></ol><p class="muted">Ez általános, fiktív tájékoztató. A weboldal nem kezel valódi betegfelvételt.</p></div></section>
+  <section class="page" id="admin"><div class="section-head"><div><div class="eyebrow">Kezelőfelület – terv</div><h2>Adminisztráció</h2></div></div><div class="card"><div class="icon">⚙️</div><h3>Adminisztrációs modul</h3><p class="muted">Ez jelenleg csak látványterv. A dolgozói belépés, jogosultságkezelés és naplózás később, biztonságos szerveroldali rendszerrel építhető ki.</p><span class="pill">Fejlesztés alatt</span></div><div class="notice">A jelenlegi nyilvános demóban nincs valódi bejelentkezés és nincs betegadat-tárolás.</div></section>
+</main>
+<footer>© Koch Kórház • Bemutató projekt</footer>
+<script>
+  const pages=[...document.querySelectorAll('.page')];
+  function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+  document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
+  document.getElementById('appointmentForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('patient').value.trim();const dept=document.getElementById('department').value;const date=document.getElementById('date').value;document.getElementById('appointmentResult').innerHTML='<div class="notice">Bemutató kérés: <strong>'+escapeText(name)+'</strong> • '+escapeText(dept)+' • '+escapeText(date)+'<br>Ez nem valódi foglalás, az adat nem lett elküldve.</div>';});
+  function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body></html>
