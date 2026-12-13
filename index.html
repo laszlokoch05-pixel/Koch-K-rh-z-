@@ -94,6 +94,28 @@
     "sb_publishable_PVk213_uDZniLF0dasbZPw_dXbvgxSc"
   );
   let waitlistChannel=null;
+  // Minden böngésző kap egy saját eszközazonosítót. A jelentkezés azonosítójába
+  // kerülő jelölő alapján csak a jelentkező eszköze szólaltatja meg a behívást.
+  let signupDeviceId=localStorage.getItem('kochSignupDeviceId');
+  if(!signupDeviceId){signupDeviceId='D'+Math.random().toString(36).slice(2,10).toUpperCase();try{localStorage.setItem('kochSignupDeviceId',signupDeviceId);}catch(_){}}
+  function speakCallAnnouncement(){
+    if(!('speechSynthesis' in window))return;
+    try{
+      window.speechSynthesis.cancel();
+      const announcement=new SpeechSynthesisUtterance('Kérjük, fáradjon a betegfelvételhez. Ön következik.');
+      announcement.lang='hu-HU';announcement.rate=0.9;announcement.volume=1;
+      const voices=window.speechSynthesis.getVoices();
+      const hungarianVoice=voices.find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith('hu'));
+      if(hungarianVoice)announcement.voice=hungarianVoice;
+      window.speechSynthesis.speak(announcement);
+    }catch(error){console.warn('A behívó hang nem indult el:',error);}
+  }
+  // A jelentkezést fogadó eszköz figyeli a saját sorának behívását.
+  hospitalDb.channel('koch-patient-call-'+signupDeviceId)
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'koch_waitlist'},payload=>{
+      const row=payload.new||{};
+      if(row.called===true&&typeof row.id==='string'&&row.id.endsWith('-'+signupDeviceId))speakCallAnnouncement();
+    }).subscribe();
   async function loadSharedWaitlist(){
     const {data,error}=await hospitalDb.from("koch_waitlist").select("*").order("created_at",{ascending:true});
     if(error) throw error;
@@ -127,7 +149,7 @@
       const renderQueue=()=>{
         const list=document.getElementById('waitlistItems');
         if(!list)return;
-        list.innerHTML=queue.length?queue.map(q=>'<div class="item"><div><strong>'+escapeText(q.patient_name)+'</strong><div class="muted">'+escapeText(q.id)+' • '+escapeText(q.department)+' • '+(q.called?'Behívva':'Várakozik')+'</div><div class="muted">Panasz: '+escapeText(q.complaint)+'</div><div class="muted">Teszt elérhetőség: '+escapeText(q.contact)+'</div><div class="muted">Érkezett: '+new Date(q.created_at).toLocaleString('hu-HU')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" type="button" data-call="'+escapeText(q.id)+'">'+(q.called?'Behívás visszavonása':'Behívás')+'</button><button class="btn secondary" type="button" data-finish="'+escapeText(q.id)+'">Ellátás kész – eltávolítás</button></div></div>').join(''):'<p class="muted">Jelenleg nincs várakozó tesztjelentkező.</p>';
+        list.innerHTML=queue.length?queue.map(q=>'<div class="item"><div><strong>'+escapeText(q.patient_name)+'</strong><div class="muted">'+escapeText(q.id.split('-'+signupDeviceId)[0])+' • '+escapeText(q.department)+' • '+(q.called?'Behívva':'Várakozik')+'</div><div class="muted">Panasz: '+escapeText(q.complaint)+'</div><div class="muted">Teszt elérhetőség: '+escapeText(q.contact)+'</div><div class="muted">Érkezett: '+new Date(q.created_at).toLocaleString('hu-HU')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" type="button" data-call="'+escapeText(q.id)+'">'+(q.called?'Behívás visszavonása':'Behívás')+'</button><button class="btn secondary" type="button" data-finish="'+escapeText(q.id)+'">Ellátás kész – eltávolítás</button></div></div>').join(''):'<p class="muted">Jelenleg nincs várakozó tesztjelentkező.</p>';
       };
       const refreshQueue=async()=>{
         try{queue=await loadSharedWaitlist();renderQueue();showWaitlistError('waitlistStatus','Élő kapcsolat aktív • '+queue.length+' jelentkező.');}
@@ -139,21 +161,8 @@
         if(!call&&!finish)return;
         const id=(call||finish).dataset.call||(call||finish).dataset.finish;
         const current=call?queue.find(q=>q.id===id):null;
-        // A beszédet közvetlenül a gombnyomás eseményében indítjuk el:
-        // így az iPhone/iPad böngészője is felhasználói műveletnek érzékeli.
-        if(call&&current&&!current.called&&'speechSynthesis' in window){
-          try{
-            window.speechSynthesis.cancel();
-            const announcement=new SpeechSynthesisUtterance('Kérjük, fáradjon a betegfelvételhez. Ön következik.');
-            announcement.lang='hu-HU';
-            announcement.rate=0.9;
-            announcement.volume=1;
-            const voices=window.speechSynthesis.getVoices();
-            const hungarianVoice=voices.find(voice=>voice.lang&&voice.lang.toLowerCase().startsWith('hu'));
-            if(hungarianVoice)announcement.voice=hungarianVoice;
-            window.speechSynthesis.speak(announcement);
-          }catch(speechError){console.warn('A helyi beszédhang nem indult el:',speechError);}
-        }
+        // A hangot nem a behívást végző személyzeti eszköz játssza le.
+        // A jelentkező saját eszköze kapja meg a valós idejű adatbázis-eseményt.
         try{
           if(call){if(!current)return;const {error}=await hospitalDb.from('koch_waitlist').update({called:!current.called}).eq('id',id);if(error)throw error;
             showWaitlistError('waitlistStatus',current.called?'A behívás visszavonva.':'A jelentkező behívva.');}
@@ -204,7 +213,9 @@
     const contact=document.getElementById('contact').value.trim();
     const result=document.getElementById('appointmentResult');
     if(!name||!complaint||!contact)return;
-    const id='JEL-'+Math.random().toString(36).slice(2,7).toUpperCase();
+    const id='JEL-'+Math.random().toString(36).slice(2,7).toUpperCase()+'-'+signupDeviceId;
+    // A jelentkezés gombnyomása feloldja a böngésző hangkorlátozását a későbbi behíváshoz.
+    if('speechSynthesis' in window){try{const unlock=new SpeechSynthesisUtterance('');unlock.volume=0;window.speechSynthesis.speak(unlock);}catch(_){}}
     result.textContent='Jelentkezés mentése…';
     const {error}=await hospitalDb.from('koch_waitlist').insert({id,patient_name:name,complaint,department:dept,contact,called:false});
     if(error){result.textContent='A jelentkezést most nem sikerült menteni. Próbáld újra.';console.error(error);return;}
