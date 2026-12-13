@@ -30,6 +30,7 @@
     .install-help{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:#09233d99}.install-help.open{display:flex}.install-help-card{width:min(440px,100%);background:#fff;color:var(--ink);border-radius:18px;padding:22px;box-shadow:0 18px 55px #001a3555}.install-help-card h2{margin:0 0 10px;color:var(--navy)}.install-help-card p{margin:9px 0}.install-help-card .close-install{margin-top:12px}
     @media(max-width:600px){.header-actions{align-items:flex-start}.install-button{font-size:13px;padding:9px 11px}}
   </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 </head>
 <body>
 <header>
@@ -65,7 +66,7 @@
     <div class="item"><div><strong>Szabó Júlia</strong><div class="muted">Vezető ápoló</div></div><span class="pill">Ápoló</span></div>
     <div class="item"><div><strong>Tóth Márk</strong><div class="muted">Asszisztens • Diagnosztika</div></div><span class="pill">Asszisztens</span></div>
   </div><p class="muted">A nevek fiktív mintanevek, a bemutató részei.</p></section>
-  <section class="page" id="appointment"><div class="section-head"><div><div class="eyebrow">Online ügyintézés</div><h2>Jelentkezés a várólistára</h2></div></div><form id="appointmentForm"><p class="muted">Töltsd ki a bemutató jelentkezést. A jelentkezés csak ezen a böngészőn jelenik meg, nem jut el valódi kórházhoz.</p>
+  <section class="page" id="appointment"><div class="section-head"><div><div class="eyebrow">Online ügyintézés</div><h2>Jelentkezés a várólistára</h2></div></div><form id="appointmentForm"><p class="muted">Töltsd ki a bemutató jelentkezést. A jelentkezés közös bemutató várólistába kerül, nem jut el valódi kórházhoz.</p>
     <label for="patient">Név (csak kitalált tesztnév)</label><input id="patient" autocomplete="off" placeholder="Példa: Teszt Elek" required>
     <label for="complaint">Mi a panasza? (csak kitalált tesztleírás)</label><textarea id="complaint" rows="3" placeholder="Példa: Bemutató panasz – tesztadat" required></textarea>
     <div class="form-row"><div><label for="department">Melyik osztályra jelentkezik?</label><select id="department"><option>Belgyógyászat</option><option>Kardiológia</option><option>Traumatológia</option><option>Gyermekgyógyászat</option><option>Diagnosztika</option><option>Urológia</option><option>Bőrgyógyászat</option><option>Szemészet</option><option>Fül-orr-gégészet</option><option>Neurológia</option><option>Nőgyógyászat</option></select></div><div><label for="contact">Teszt elérhetőség (nem valódi adat)</label><input id="contact" autocomplete="off" placeholder="pl. teszt@example.invalid" required></div></div>
@@ -87,6 +88,20 @@
 </main>
 <footer>© Koch Kórház • Bemutató projekt</footer>
 <script>
+  // Megosztott, valós idejű bemutató várólista – Supabase.
+  const hospitalDb = window.supabase.createClient(
+    "https://fobfjlfmxmbtdobwckqt.supabase.co",
+    "sb_publishable_PVk213_uDZniLF0dasbZPw_dXbvgxSc"
+  );
+  async function loadSharedWaitlist(){
+    const {data,error}=await hospitalDb.from("koch_waitlist").select("*").order("created_at",{ascending:true});
+    if(error) throw error;
+    return data||[];
+  }
+  function showWaitlistError(target,message){
+    const el=document.getElementById(target);
+    if(el) el.textContent=message;
+  }
   const pages=[...document.querySelectorAll('.page')];
   function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
   document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
@@ -106,15 +121,34 @@
   function openDashboardCard(card){
     const panel=document.getElementById('hospitalActionPanel');panel.hidden=false;
     if(card[1]==='Várólista'){
-      panel.innerHTML='<h3>🧍 Várólista – bemutató</h3><p class="muted">Csak tesztazonosítót használj, valódi betegadatot ne írj be. A lista ezen a böngészőn tárolódik.</p><form id="waitlistForm"><label for="waitlistId">Tesztazonosító</label><input id="waitlistId" placeholder="Például: TESZT-001" required><p><button class="btn" type="submit">Felvétel a várólistára</button></p><div id="waitlistStatus" role="status"></div></form><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px"><h3>Várakozók</h3><button class="btn secondary" id="callNextWaiter" type="button">Következő behívása</button></div><div id="waitlistItems" class="list"></div>';
-      let queue=[];try{queue=JSON.parse(localStorage.getItem('kochWaitlist')||'[]');if(!Array.isArray(queue))queue=[];}catch(_){queue=[];}
-      const saveQueue=()=>{try{localStorage.setItem('kochWaitlist',JSON.stringify(queue));}catch(_){}};
-      const renderQueue=()=>{const list=document.getElementById('waitlistItems');list.innerHTML=queue.length?queue.map((q,i)=>'<div class="item"><div><strong>'+escapeText(q.name||q.id)+'</strong><div class="muted">'+escapeText(q.id)+' • '+escapeText(q.department||'Teszt')+' • '+(q.called?'Behívva':'Várakozik')+'</div>'+(q.complaint?'<div class="muted">Panasz: '+escapeText(q.complaint)+'</div>':'')+(q.contact?'<div class="muted">Teszt elérhetőség: '+escapeText(q.contact)+'</div>':'')+'</div><button class="btn secondary" type="button" data-finish="'+i+'">Ellátás kész – eltávolítás</button></div>').join(''):'<p class="muted">A várólista üres.</p>';};
-      document.getElementById('waitlistForm').addEventListener('submit',e=>{e.preventDefault();const id=document.getElementById('waitlistId').value.trim();if(!id)return;queue.push({id,called:false});saveQueue();document.getElementById('waitlistId').value='';document.getElementById('waitlistStatus').textContent='A tesztjelentkező felkerült a várólistára.';renderQueue();});
-      document.getElementById('callNextWaiter').addEventListener('click',()=>{const next=queue.find(q=>!q.called);if(!next){document.getElementById('waitlistStatus').textContent='Nincs behívásra váró jelentkező.';return;}next.called=true;saveQueue();document.getElementById('waitlistStatus').textContent='Behívva: '+next.id;renderQueue();});
-      document.getElementById('waitlistItems').addEventListener('click',e=>{const b=e.target.closest('[data-finish]');if(!b)return;queue.splice(Number(b.dataset.finish),1);saveQueue();renderQueue();});
-      renderQueue();
-    }else if(card[1]==='Táppénzes igazolás'){
+      panel.innerHTML='<h3>🧍 Várólista – közös, élő lista</h3><p class="muted">A jelentkezések minden eszközön közös listába kerülnek. Az új betegek automatikusan megjelennek a személyzetnél.</p><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px"><h3>Várakozók</h3><button class="btn secondary" id="refreshWaitlist" type="button">Frissítés</button></div><p id="waitlistStatus" role="status" aria-live="polite"></p><div id="waitlistItems" class="list"></div>';
+      let queue=[];
+      const renderQueue=()=>{
+        const list=document.getElementById('waitlistItems');
+        if(!list)return;
+        list.innerHTML=queue.length?queue.map(q=>'<div class="item"><div><strong>'+escapeText(q.patient_name)+'</strong><div class="muted">'+escapeText(q.id)+' • '+escapeText(q.department)+' • '+(q.called?'Behívva':'Várakozik')+'</div><div class="muted">Panasz: '+escapeText(q.complaint)+'</div><div class="muted">Teszt elérhetőség: '+escapeText(q.contact)+'</div><div class="muted">Érkezett: '+new Date(q.created_at).toLocaleString('hu-HU')+'</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" type="button" data-call="'+escapeText(q.id)+'">'+(q.called?'Behívás visszavonása':'Behívás')+'</button><button class="btn secondary" type="button" data-finish="'+escapeText(q.id)+'">Ellátás kész – eltávolítás</button></div></div>').join(''):'<p class="muted">Jelenleg nincs várakozó tesztjelentkező.</p>';
+      };
+      const refreshQueue=async()=>{
+        try{queue=await loadSharedWaitlist();renderQueue();showWaitlistError('waitlistStatus','Élő kapcsolat aktív • '+queue.length+' jelentkező.');}
+        catch(error){showWaitlistError('waitlistStatus','Nem sikerült betölteni a közös várólistát. Ellenőrizd az internetkapcsolatot.');console.error(error);}
+      };
+      document.getElementById('refreshWaitlist').addEventListener('click',refreshQueue);
+      document.getElementById('waitlistItems').addEventListener('click',async e=>{
+        const call=e.target.closest('[data-call]');const finish=e.target.closest('[data-finish]');
+        if(!call&&!finish)return;
+        const id=(call||finish).dataset.call||(call||finish).dataset.finish;
+        try{
+          if(call){const current=queue.find(q=>q.id===id);if(!current)return;const {error}=await hospitalDb.from('koch_waitlist').update({called:!current.called}).eq('id',id);if(error)throw error;showWaitlistError('waitlistStatus',current.called?'A behívás visszavonva.':'A jelentkező behívva.');}
+          if(finish){const {error}=await hospitalDb.from('koch_waitlist').delete().eq('id',id);if(error)throw error;showWaitlistError('waitlistStatus','A tesztjelentkező eltávolítva.');}
+          await refreshQueue();
+        }catch(error){showWaitlistError('waitlistStatus','A módosítás nem sikerült. Próbáld újra.');console.error(error);}
+      });
+      const liveChannel=hospitalDb.channel('koch-hospital-waitlist-live')
+        .on('postgres_changes',{event:'*',schema:'public',table:'koch_waitlist'},()=>refreshQueue())
+        .subscribe();
+      panel.dataset.waitlistChannel='active';
+      refreshQueue();
+    }    }else if(card[1]==='Táppénzes igazolás'){
       panel.innerHTML='<h3>📄 Táppénzes igazolás – betegfelvétel</h3><p class="muted">A beteg adatainak és az igazolási időszaknak a bemutató rögzítése. Kizárólag kitalált tesztadatokat használj.</p><form id="patientSickNoteForm"><label for="sickPatientName">Beteg neve (kitalált tesztnév)</label><input id="sickPatientName" placeholder="Például: Teszt Elek" required><div class="form-row"><div><label for="patientSickStart">Keresőképtelenség kezdete</label><input id="patientSickStart" type="date" required></div><div><label for="patientSickEnd">Keresőképtelenség vége</label><input id="patientSickEnd" type="date" required></div></div><label for="sickNoteComment">Megjegyzés (nem diagnózis)</label><textarea id="sickNoteComment" rows="2" placeholder="Opcionális, rövid tesztmegjegyzés"></textarea><p><button class="btn" type="submit">Igazolás adatainak mentése</button></p><div id="patientSickNoteStatus" role="status"></div></form><h3 style="margin-top:20px">Rögzített igazolások</h3><div id="patientSickNoteItems" class="list"></div>';
       let notes=[];try{notes=JSON.parse(localStorage.getItem('kochPatientSickNotesDemo')||'[]');if(!Array.isArray(notes))notes=[];}catch(_){notes=[];}
       const saveNotes=()=>{try{localStorage.setItem('kochPatientSickNotesDemo',JSON.stringify(notes));}catch(_){document.getElementById('patientSickNoteStatus').textContent='A böngésző nem engedte a mentést.';}};
@@ -143,7 +177,21 @@
   function hospitalLogout(){document.getElementById('hospitalActionPanel').hidden=true;document.getElementById('hospitalDashboard').hidden=true;document.getElementById('hospitalLogin').hidden=false;document.getElementById('leaderSelect').value='';document.getElementById('hospitalLoginError').textContent='';}
   document.getElementById('hospitalLoginButton').addEventListener('click',hospitalLogin);
   document.getElementById('hospitalLogout').addEventListener('click',hospitalLogout);
-  document.getElementById('appointmentForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('patient').value.trim();const complaint=document.getElementById('complaint').value.trim();const dept=document.getElementById('department').value;const contact=document.getElementById('contact').value.trim();if(!name||!complaint||!contact)return;let queue=[];try{queue=JSON.parse(localStorage.getItem('kochWaitlist')||'[]');if(!Array.isArray(queue))queue=[];}catch(_){queue=[];}const id='JEL-'+Math.random().toString(36).slice(2,7).toUpperCase();queue.push({id,name,complaint,department:dept,contact,called:false,createdAt:new Date().toISOString()});try{localStorage.setItem('kochWaitlist',JSON.stringify(queue));document.getElementById('appointmentResult').innerHTML='<div class="notice">A tesztjelentkezés sikeresen bekerült a várólistába. Azonosító: <strong>'+escapeText(id)+'</strong><br>Ez csak ezen a böngészőn látható bemutató adat, valódi jelentkezés nem történt.</div>';document.getElementById('appointmentForm').reset();}catch(_){document.getElementById('appointmentResult').textContent='A böngésző nem engedte a tesztadat mentését.';}});
+  document.getElementById('appointmentForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=document.getElementById('patient').value.trim();
+    const complaint=document.getElementById('complaint').value.trim();
+    const dept=document.getElementById('department').value;
+    const contact=document.getElementById('contact').value.trim();
+    const result=document.getElementById('appointmentResult');
+    if(!name||!complaint||!contact)return;
+    const id='JEL-'+Math.random().toString(36).slice(2,7).toUpperCase();
+    result.textContent='Jelentkezés mentése…';
+    const {error}=await hospitalDb.from('koch_waitlist').insert({id,patient_name:name,complaint,department:dept,contact,called:false});
+    if(error){result.textContent='A jelentkezést most nem sikerült menteni. Próbáld újra.';console.error(error);return;}
+    result.innerHTML='<div class="notice">A tesztjelentkezés sikeresen bekerült a közös várólistába. Azonosító: <strong>'+escapeText(id)+'</strong><br>A személyzetnél internetkapcsolat mellett rövid időn belül automatikusan megjelenik.</div>';
+    document.getElementById('appointmentForm').reset();
+  });
   function escapeText(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let kochInstallPrompt=null;
   const installButton=document.getElementById("homeInstallButton");
