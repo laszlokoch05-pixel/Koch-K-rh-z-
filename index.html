@@ -93,6 +93,7 @@
     "https://fobfjlfmxmbtdobwckqt.supabase.co",
     "sb_publishable_PVk213_uDZniLF0dasbZPw_dXbvgxSc"
   );
+  let waitlistChannel=null;
   async function loadSharedWaitlist(){
     const {data,error}=await hospitalDb.from("koch_waitlist").select("*").order("created_at",{ascending:true});
     if(error) throw error;
@@ -143,7 +144,8 @@
           await refreshQueue();
         }catch(error){showWaitlistError('waitlistStatus','A módosítás nem sikerült. Próbáld újra.');console.error(error);}
       });
-      const liveChannel=hospitalDb.channel('koch-hospital-waitlist-live')
+      if(waitlistChannel) hospitalDb.removeChannel(waitlistChannel);
+      waitlistChannel=hospitalDb.channel('koch-hospital-waitlist-live')
         .on('postgres_changes',{event:'*',schema:'public',table:'koch_waitlist'},()=>refreshQueue())
         .subscribe();
       panel.dataset.waitlistChannel='active';
