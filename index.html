@@ -148,7 +148,7 @@
         .subscribe();
       panel.dataset.waitlistChannel='active';
       refreshQueue();
-    }    }else if(card[1]==='Táppénzes igazolás'){
+    }else if(card[1]==='Táppénzes igazolás'){
       panel.innerHTML='<h3>📄 Táppénzes igazolás – betegfelvétel</h3><p class="muted">A beteg adatainak és az igazolási időszaknak a bemutató rögzítése. Kizárólag kitalált tesztadatokat használj.</p><form id="patientSickNoteForm"><label for="sickPatientName">Beteg neve (kitalált tesztnév)</label><input id="sickPatientName" placeholder="Például: Teszt Elek" required><div class="form-row"><div><label for="patientSickStart">Keresőképtelenség kezdete</label><input id="patientSickStart" type="date" required></div><div><label for="patientSickEnd">Keresőképtelenség vége</label><input id="patientSickEnd" type="date" required></div></div><label for="sickNoteComment">Megjegyzés (nem diagnózis)</label><textarea id="sickNoteComment" rows="2" placeholder="Opcionális, rövid tesztmegjegyzés"></textarea><p><button class="btn" type="submit">Igazolás adatainak mentése</button></p><div id="patientSickNoteStatus" role="status"></div></form><h3 style="margin-top:20px">Rögzített igazolások</h3><div id="patientSickNoteItems" class="list"></div>';
       let notes=[];try{notes=JSON.parse(localStorage.getItem('kochPatientSickNotesDemo')||'[]');if(!Array.isArray(notes))notes=[];}catch(_){notes=[];}
       const saveNotes=()=>{try{localStorage.setItem('kochPatientSickNotesDemo',JSON.stringify(notes));}catch(_){document.getElementById('patientSickNoteStatus').textContent='A böngésző nem engedte a mentést.';}};
