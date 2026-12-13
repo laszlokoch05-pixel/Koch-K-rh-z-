@@ -139,7 +139,20 @@
         if(!call&&!finish)return;
         const id=(call||finish).dataset.call||(call||finish).dataset.finish;
         try{
-          if(call){const current=queue.find(q=>q.id===id);if(!current)return;const {error}=await hospitalDb.from('koch_waitlist').update({called:!current.called}).eq('id',id);if(error)throw error;showWaitlistError('waitlistStatus',current.called?'A behívás visszavonva.':'A jelentkező behívva.');}
+          if(call){const current=queue.find(q=>q.id===id);if(!current)return;const {error}=await hospitalDb.from('koch_waitlist').update({called:!current.called}).eq('id',id);if(error)throw error;
+            if(!current.called){
+              // A hang csak ezen a böngészőn/eszközön szólal meg; nem kerül a közös adatbázisba.
+              if('speechSynthesis' in window){
+                window.speechSynthesis.cancel();
+                const announcement=new SpeechSynthesisUtterance('Kérjük, fáradjon a betegfelvételhez. Ön következik.');
+                announcement.lang='hu-HU';
+                announcement.rate=0.9;
+                window.speechSynthesis.speak(announcement);
+              }else{
+                showWaitlistError('waitlistStatus','A beteg behívva, de ezen az eszközön nem érhető el a beszédhang.');
+              }
+            }
+            showWaitlistError('waitlistStatus',current.called?'A behívás visszavonva.':'A jelentkező behívva.');}
           if(finish){const {error}=await hospitalDb.from('koch_waitlist').delete().eq('id',id);if(error)throw error;showWaitlistError('waitlistStatus','A tesztjelentkező eltávolítva.');}
           await refreshQueue();
         }catch(error){showWaitlistError('waitlistStatus','A módosítás nem sikerült. Próbáld újra.');console.error(error);}
